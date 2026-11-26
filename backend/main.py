@@ -39,7 +39,9 @@ app = FastAPI(
     title=PROJECT_NAME,
     description="Enterprise Healthcare Management and Analytics API",
     version="1.0.0",
-    lifespan=lifespan
+    lifespan=lifespan,
+    docs_url="/docs",
+    openapi_url="/openapi.json"
 )
 
 # Enable CORS for frontend applications
@@ -54,34 +56,38 @@ app.add_middleware(
 # Mount screenshots directory for analytical static charts if available
 try:
     SCREENSHOTS_DIR.mkdir(parents=True, exist_ok=True)
-    app.mount("/screenshots", StaticFiles(directory=str(SCREENSHOTS_DIR)), name="screenshots")
+    if SCREENSHOTS_DIR.exists():
+        app.mount("/screenshots", StaticFiles(directory=str(SCREENSHOTS_DIR)), name="screenshots")
 except Exception as e:
     logger.warning(f"Static screenshots directory could not be mounted: {e}")
 
-# Register routers
-app.include_router(overview.router, prefix=API_V1_PREFIX)
-app.include_router(patients.router, prefix=API_V1_PREFIX)
-app.include_router(doctors.router, prefix=API_V1_PREFIX)
-app.include_router(appointments.router, prefix=API_V1_PREFIX)
-app.include_router(admissions.router, prefix=API_V1_PREFIX)
-app.include_router(billing.router, prefix=API_V1_PREFIX)
-app.include_router(analytics.router, prefix=API_V1_PREFIX)
+# Register routers with /api prefix
+app.include_router(overview.router, prefix="/api")
+app.include_router(patients.router, prefix="/api")
+app.include_router(doctors.router, prefix="/api")
+app.include_router(appointments.router, prefix="/api")
+app.include_router(admissions.router, prefix="/api")
+app.include_router(billing.router, prefix="/api")
+app.include_router(analytics.router, prefix="/api")
 
+# ALSO register routers without prefix for seamless Vercel serverless routing
+app.include_router(overview.router)
+app.include_router(patients.router)
+app.include_router(doctors.router)
+app.include_router(appointments.router)
+app.include_router(admissions.router)
+app.include_router(billing.router)
+app.include_router(analytics.router)
+
+@app.get("/")
 @app.get("/health")
+@app.get("/api/health")
 def health_check():
     return {
         "status": "healthy",
         "service": PROJECT_NAME,
         "database_engine": ACTIVE_DB_TYPE,
         "environment": "Vercel" if IS_VERCEL else "Standard"
-    }
-
-@app.get("/")
-def root():
-    return {
-        "message": f"Welcome to the {PROJECT_NAME} API",
-        "documentation": "/docs",
-        "health": "/health"
     }
 
 if __name__ == "__main__":

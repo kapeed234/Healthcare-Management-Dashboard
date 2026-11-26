@@ -3,10 +3,6 @@ from pathlib import Path
 from datetime import datetime, date
 import pandas as pd
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")  # Non-interactive backend for server
-import matplotlib.pyplot as plt
-import seaborn as sns
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from backend.models import Patient, Doctor, Nurse, Appointment, Admission, Billing, Room
@@ -251,6 +247,14 @@ def generate_static_seaborn_charts():
     Generates high-resolution publication-quality healthcare charts using Matplotlib & Seaborn
     and saves them in the Screenshots/ directory for presentation & reporting.
     """
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import seaborn as sns
+    except ImportError:
+        return {"error": "Matplotlib/Seaborn not available in current environment"}
+
     df = get_analytics_df()
     if df is None:
         return {"error": "Dataset not loaded"}

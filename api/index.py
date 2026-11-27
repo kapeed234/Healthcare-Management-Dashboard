@@ -1,12 +1,10 @@
-import sys
-import os
-from pathlib import Path
+"""Legacy serverless entrypoint.
 
-# Add root directory to sys.path so 'backend' is discoverable on Vercel
-ROOT_DIR = Path(__file__).resolve().parent.parent
-if str(ROOT_DIR) not in sys.path:
-    sys.path.insert(0, str(ROOT_DIR))
+Kept for compatibility with older Vercel deployments.  Vercel now uses the
+root-level ``main.py`` as the FastAPI entrypoint, which routes every request
+to the app without rewriting paths.
+"""
 
-os.environ["VERCEL"] = "1"
+from main import app
 
-from backend.main import app
+__all__ = ["app"]

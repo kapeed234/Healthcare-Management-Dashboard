@@ -1,14 +1,10 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "cd frontend && npm install && npm run build",
   "outputDirectory": "dist",
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api"
-    },
-    {
-      "source": "/((?!api/|screenshots/|assets/).*)",
-      "destination": "/index.html"
+  "functions": {
+    "main.py": {
+      "maxDuration": 60
     }
-  ]
+  }
 }

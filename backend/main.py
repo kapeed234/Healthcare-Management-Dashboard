@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from backend.config import PROJECT_NAME, API_V1_PREFIX, SCREENSHOTS_DIR, IS_VERCEL
+from backend.config import BASE_DIR, PROJECT_NAME, SCREENSHOTS_DIR, IS_VERCEL
 from backend.database import SessionLocal, ACTIVE_DB_TYPE
 from backend.services.seed_service import init_db
 from backend.routers import (
@@ -79,7 +79,6 @@ app.include_router(admissions.router)
 app.include_router(billing.router)
 app.include_router(analytics.router)
 
-@app.get("/")
 @app.get("/health")
 @app.get("/api/health")
 def health_check():
@@ -89,6 +88,13 @@ def health_check():
         "database_engine": ACTIVE_DB_TYPE,
         "environment": "Vercel" if IS_VERCEL else "Standard"
     }
+
+# Serve the built React app from the same origin. Registered last so every API
+# route above takes priority. On Vercel the FastAPI function receives all
+# requests, so the frontend must be mounted here rather than via rewrites.
+DIST_DIR = BASE_DIR / "dist"
+if DIST_DIR.is_dir():
+    app.mount("/", StaticFiles(directory=str(DIST_DIR), html=True), name="frontend")
 
 if __name__ == "__main__":
     import uvicorn
